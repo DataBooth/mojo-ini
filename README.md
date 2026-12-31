@@ -18,7 +18,7 @@ Parse and write INI configuration files in native Mojo with zero Python dependen
 - ✅ **Comprehensive Tests** - Full test coverage
 - ✅ **Zero Dependencies** - Pure Mojo implementation
 
-**Status**: ✅ **v0.2.0 Released** - Production ready with comprehensive testing and benchmarks
+**Status**: ✅ **Feature line v0.2.x** · **Forge package `0.10.0`** (Mojo 1.3) — production-ready parser/writer; see Roadmap for configparser parity
 
 ## Quick Start
 
@@ -66,11 +66,22 @@ See `examples/read_example.mojo` and `examples/write_example.mojo` for complete 
 
 ## Installation
 
-### Option 1: Magic Package Manager (Recommended)
+### Option 1: pixi / Mojo Forge (recommended)
+
+```toml
+channels = [
+  "https://conda.modular.com/max",
+  "conda-forge",
+  "https://forge.mojolang.org",  # last on purpose
+]
+```
 
 ```bash
-magic add mojo-ini
+pixi add mojo-ini
+# from ini import parse, to_ini
 ```
+
+Requires Mojo `>=1.3.0,<1.4.0`. Package: [mojo-ini on Forge](https://prefix.dev/channels/mojo-forge/packages/mojo-ini).
 
 ### Option 2: Git Submodule
 
@@ -268,27 +279,38 @@ pixi run benchmark-python
 
 ## Roadmap
 
-See [ROADMAP.md](docs/planning/ROADMAP.md) for detailed development timeline.
+**Shipped baseline — package line `0.10.0` (Mojo 1.3 + Mojo Forge):** install with `pixi add mojo-ini` from [`https://forge.mojolang.org`](https://forge.mojolang.org) (list the Forge channel **last**). Import as `ini`.
+- Feature line remains **v0.2.x** (parser/writer); Forge package version is **0.10.0**.
+- Packaging notes: [ROADMAP.md](ROADMAP.md).
 
-### v0.2.0 (Released: 2026-01-13) ✅
-- ✅ Basic INI parsing (sections, key=value)
-- ✅ INI writer
-- ✅ Comments support (# and ;)
-- ✅ Multiline values
-- ✅ Comprehensive test suite (46 tests)
-- ✅ Performance benchmarks with statistical reporting
-- ✅ File I/O helpers (parse_file, write_file)
+### Shipped (feature line v0.2.x)
+- ✅ Basic INI parsing (sections, `key = value`)
+- ✅ INI writer and file I/O helpers (`parse_file`, `write_file`)
+- ✅ Comments (`#` / `;`), multiline values, inline comments
+- ✅ Test suite (46 tests) and benchmarks
+- ✅ Mojo 1.3 + Mojo Forge package `0.10.0`
 
-### v0.3.0 (Target: Q2 2026)
-- 🚧 [DEFAULT] section support
-- 🚧 Value interpolation %(var)s
-- 🚧 configparser API compatibility
-- 🚧 Type converters (getint, getboolean, etc.)
+### Near term (feature line v0.3.x)
+- 🚧 `[DEFAULT]` section support
+- 🚧 Value interpolation `%(var)s`
+- 🚧 configparser-shaped API surface
+- 🚧 Type converters (`getint`, `getboolean`, …)
 
-### v0.4.0 (Target: Q3 2026)
+### Later (feature line v0.4.x)
 - 🚧 Case-insensitive mode
-- 🚧 Git config format support
+- 🚧 Git config dialect / tab-indented keys (documented workarounds today)
 - 🚧 Advanced interpolation
+
+### Quiet-path notes
+- Prefer small, test-backed changes; avoid large docstring-only churn that has tripped CI before.
+- Keep indented-key behaviour aligned with Python `configparser` (continuation, not new keys).
+
+### Maintenance (shared family practice)
+- Keep Mojo `>=1.3.0,<1.4.0` and Pixi **≥ 0.87** for local/CI Forge builds (build-api v7).
+- Prefer `actions/checkout@v5` in GitHub workflows.
+- Release ritual: merge packaging to default branch → bind trusted publisher to `publish-forge.yml` → tag **only** from `origin/main` (tag must match `workspace.version`).
+- After each tag, smoke-test a **live** Forge install (not only `file://`).
+- Dual-publish to modular-community only if existing consumers still need it; Forge is the primary channel.
 
 ## Documentation
 
