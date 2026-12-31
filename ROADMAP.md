@@ -1,5 +1,12 @@
 # mojo-ini Roadmap
 
+## Mojo Forge baseline (shipped 2026-12-31)
+- Package line **0.10.0** on Mojo Forge; Mojo **1.3.x**.
+- Primary install: `pixi add mojo-ini` (Forge channel last).
+- Feature work (configparser parity) continues on the v0.3 / v0.4 track in the README Roadmap.
+
+---
+
 ## Package Distribution
 
 ### Cannot Use `noarch: generic`
