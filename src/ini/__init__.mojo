@@ -1,4 +1,4 @@
-"""mojo-ini: INI file parser and writer for Mojo.
+"""Mojo-ini: INI file parser and writer for Mojo.
 
 Python `configparser` compatible INI file handling with zero dependencies.
 

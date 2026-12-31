@@ -1,52 +1,79 @@
 [workspace]
 authors = ["Michael Booth <michael@databooth.com.au>"]
-channels = ["conda-forge", "https://conda.modular.com/max"]
+# Mojo Forge comes last: it can shadow unrelated conda-forge names; pixi takes
+# a package only from the first channel that has it.
+channels = [
+    "https://conda.modular.com/max",
+    "conda-forge",
+    "https://forge.mojolang.org",
+]
+description = "Native INI file parser and writer for Mojo with zero Python runtime dependencies."
+license = "Apache-2.0"
 name = "mojo-ini"
-platforms = ["linux-64", "linux-aarch64", "osx-arm64"]
-version = "0.9.1"
+platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
+preview = ["pixi-build"] # Required for the [package] tables below
+readme = "README.md"
+version = "0.10.0"
+
+# Conda/Forge name: mojo-ini  |  Mojo import name: ini
+[package]
+name = "mojo-ini"
+version = { workspace = true }
+description = { workspace = true }
+license = { workspace = true }
+license-file = "LICENSE"
+readme = { workspace = true }
+homepage = "https://github.com/DataBooth/mojo-ini"
+repository = "https://github.com/DataBooth/mojo-ini"
+documentation = "https://github.com/DataBooth/mojo-ini#readme"
+
+[package.build]
+backend = { name = "pixi-build-mojo", version = "0.3.*", channels = [
+    "https://prefix.dev/pixi-build-backends",
+    "conda-forge",
+] }
+
+# Explicit pkg: layout is src/ini/, not src/__init__.mojo or mojo-ini/
+[package.build.config.pkg]
+name = "ini"
+path = "src/ini"
+format = "source"
+
+[package.run-dependencies]
+mojo-compiler = ">=1.3.0,<1.4.0"
 
 [activation]
 env = { MOJO_PATH = "$PIXI_PROJECT_ROOT/src" }
 
 [tasks]
-# Development tasks
 mojo-version = "mojo --version"
 
-# Individual tests (for quick iteration during development)
 test-lexer = "mojo -I src tests/test_lexer.mojo"
 test-parser = "mojo -I src tests/test_parser.mojo"
 test-writer = "mojo -I src tests/test_writer.mojo"
+test-errors = "mojo -I src tests/test_errors.mojo"
 test-fixtures = "mojo -I src tests/test_fixtures.mojo"
-test-configparser = "mojo -I src tests/test_configparser_compat.mojo"
-
-# Run all tests (auto-discovers test_*.mojo files)
 test-all = "python scripts/run_tests.py"
 
-# Build tasks
-build-package = "mkdir -p dist && mojo package src/ini -o dist/ini.mojopkg"
-clean = "rm -rf dist __pycache__ .pytest_cache ini.mojopkg"
+build-package = "mkdir -p dist && mojo precompile src/ini -o dist/ini.mojoc"
+precompile-package = "mkdir -p dist && mojo precompile src/ini -o dist/ini.mojoc"
+clean = "rm -rf dist __pycache__ .pytest_cache ini.mojopkg ini.mojoc"
 
-# Example tasks
+publish-local = "bash scripts/publish_local.sh"
+
 examples-all = "python scripts/run_examples.py"
+example-read = "mojo -I src examples/read_example.mojo"
+example-write = "mojo -I src examples/write_example.mojo"
+example-file-io = "mojo -I src examples/file_io_example.mojo"
 
-# Benchmark tasks
 benchmark-mojo = "python benchmarks/run_mojo_benchmark.py"
 benchmark-python = "python benchmarks/compare_python.py"
 
-# Code quality tasks
 prek = "prek run --all-files"
 prek-install = "prek install -f"
-
-# Release / validation tasks
-validate-recipe = "./scripts/validate-recipe.sh packaging/recipe.yaml"
-pre-submit = "python scripts/pre_submit_checklist.py"
-pre-submit-modular-community = "python scripts/pre_submit_checklist.py"
-
-# External integration tasks
-clone-modular-community = "mkdir -p ~/code/github/external && cd ~/code/github/external && git clone https://github.com/modular-community/modular-community.git || (cd modular-community && git pull)"
+format = "mojo format src tests examples"
 
 [dependencies]
-mojo = "==1.0.0"
-python = ">=3.11,<4"  # Required for test runner and benchmarks
+mojo = ">=1.3.0,<1.4.0"
+python = ">=3.11,<4"
 prek = ">=0.4.5,<1"
-rattler-build = ">=0.55.1,<0.56"

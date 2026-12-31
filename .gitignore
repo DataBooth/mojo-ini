@@ -30,3 +30,7 @@ Thumbs.db
 # Pixi
 .pixi/
 output/
+
+# Local Forge validation artefacts
+.tmp-forge-channel/
+.tmp-consumer/
